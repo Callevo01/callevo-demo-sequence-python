@@ -34,10 +34,6 @@ First you must open the Api documentation. [`https://sandbox.callevo.net/doc/ind
 
 In the documentation it indicates how the path is defined and the requirements it has.
 
-For this demo each path can be found in the `.src/` folder and is subdivided in groups, and they are the same as in the documentation. Ex: If the route says GET/appversion inside General Routes then the corresponding demo file is in `.src/general/get-appversion.py` or `.src/general/public/get-node_list`.
-
-![image](./images/api-doc.jpg)
-
 # Important
 The following files are important for the correct functioning of the demo:
 ```
@@ -47,25 +43,42 @@ The following files are important for the correct functioning of the demo:
 API_PATH=https://sandbox.callevo.net/api/v2/
 APP_TOKEN=<token>
 ```
-# What are we going to do in this demonstration?
-The steps that will be taken to get to the mark
+*NOTE: You must request the token from CallEvo Administration*
 
+# What are we going to see in this demo?
+
+A sequential execution of consumptions to several routes of the CallEvo **Api Restful** with the purpose of configuring everything necessary to guarantee a correct dial.
 
 <a id="menu"></a>
-To start to dial you must following some steps:
-|Step|Description|
-|---|---|
-|1| Health |
-|2| Create a user |
-|3| Collect user data by getting the `agent_code` and `agentid` field|
-|4|Create a team and paste the `agent_code` into the interface field => "Agent/<agent_code>"|
-|5|Collect team data by queue_id to get the `name` field, <br> Ex: `{..name: "q282fpqah33qky3s8egq90"}`|
-|6|Create a phone and obtain the `phoneid` from response {message: '1852'}|
-|7|Create a caller ID group with the obtained phoneIDs. After executing you can get the `groupid`|
-|8|Import a recording and get the `recID` of the response {message: '100'}|
-|9|Create a campaign and obtain the `camp_id`|
-|10|Upload the file containing the numbers to make the calls|
-|11|Import data from file uploaded.|
-|12|Start file imported|
-|13|Start a campaign|
+General themes
+|Step|Area|Action|
+|---|---|---|
+|1| Health | check  |
+|2A| USER | Create an agent |
+|2B| USER | Create an clicker |
+|3A| USER | Collect agent data |
+|3B| USER | Collect clicker data |
+|4| TEAM | Create a team that includes the created agent and clicker users |
+|5| TEAM | Collect data |
+|6| PHONE | Create |
+|7| CALLER ID GROUP | Create a caller ID group with the created number |
+|8| RECORDINGS | Import |
+|9| CAMPAIGNS | Create a campaign with the caller id group and the created recording |
+|10| FILE TEMPLATE | Check if exist file template from a file to will import |
+|11| IMPORTER | Upload the file containing the numbers to make the calls assigned to the campaign you have created |
+|12| IMPORTER | Execute the import of the uploaded file |
+|13| IMPORTER | Start the imported file|
+|14| CAMPAIGN | Start |
+
+# Where to see the code or execute it
+
+Where
+```bash
+./main.py
+```
+
+Run
+```
+python main.py
+```
 

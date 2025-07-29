@@ -2,7 +2,7 @@ import requests
 import json
 import os
 import sys
-
+import base64
 from requests_toolbelt import MultipartEncoder
 sys.path.insert(0, os.getcwd())
 from dotenv import load_dotenv
@@ -12,14 +12,8 @@ from src.controllers.consumption import Consumption
 
 
 if __name__ == "__main__":
-    print("--------------------- CONFIG ------------------------")
-    prefix_test = 1961
-    user_name = f"Agent{prefix_test}"
-    user_email = f"agent{prefix_test}@demo.com"
-    team_name = f"TeamTest{prefix_test}"
-    phone = "720123456789"
-    phone_description = f'Phone Demo{prefix_test}'
-    
+    print("--------------------- BEGIN --------------------")
+    prefix_test = "T1963"
     
     print("---------------------1. CHECK HEALTH ------------------------")
     method = "GET"
@@ -31,13 +25,13 @@ if __name__ == "__main__":
     
     print("OK")
     
-    print("---------------------2. CREATE USER  ------------------------")
+    print("---------------------2A. CREATE USER - AGENT ------------------------")
     method = "POST"
     path = "user"
     params = {
-        "fullname": user_name,
-        "email": user_email,
-        "usertype": 27,
+        "fullname": f"Agent{prefix_test}",
+        "email": f"agent{prefix_test}@demo.com",
+        "usertype": 27,  # Agent - 27 / Clicker - 30
         "language": "en",
     }
     response = Consumption.call(method,path, params)
@@ -45,17 +39,30 @@ if __name__ == "__main__":
         print("ERROR", response)
         exit()
         
-    iduser = int(response["message"])
+    iduser_agent = int(response["message"])
     print("OK")
     
-    if (iduser<=0):
-        print("ERROR userID invalid or not exists")
+    print("---------------------2B. CREATE USER - CLICKER ------------------------")
+    method = "POST"
+    path = "user"
+    params = {
+        "fullname": f"Clicker{prefix_test}",
+        "email": f"agent{prefix_test}@demo.com",
+        "usertype": 30,  # Agent - 27 / Clicker - 30
+        "language": "en",
+    }
+    response = Consumption.call(method,path, params)
+    if response["result"] != "OK":
+        print("ERROR", response)
         exit()
+        
+    iduser_clicker = int(response["message"])
+    print("OK")
     
-    print("---------------------3. GET AGENT CODE ------------------------")
+    print("---------------------3. COLLECT DATA - AGENT ------------------------")
     method = "GET"
     action = "users"
-    path = f"{action}/{iduser}"
+    path = f"{action}/{iduser_agent}"
     params = None
     response = Consumption.call(method,path, None)
     if response["result"] != "OK":
@@ -64,14 +71,28 @@ if __name__ == "__main__":
         
     # print(response)
     data = response["data"][action][0]
-    tenantid    = data["tenantid"]
-    agentid     = data["agent"]["agentid"]
-    agent_code  = data["agent"]["agent_code"]
-    email       = data["email"]
-    fullname    = data["fullname"]
+    agent_agentid     = data["agent"]["agentid"]
+    agent_agent_code  = data["agent"]["agent_code"]
+    print("OK")
+    
+    print("---------------------3. COLLECT DATA - CLICKER ------------------------")
+    method = "GET"
+    action = "users"
+    path = f"{action}/{iduser_clicker}"
+    params = None
+    response = Consumption.call(method,path, None)
+    if response["result"] != "OK":
+        print("ERROR", response)
+        exit()
+        
+    # print(response)
+    data = response["data"][action][0]
+    clicker_agentid     = data["agent"]["agentid"]
+    clicker_agent_code  = data["agent"]["agent_code"]
     print("OK")
 
     print("---------------------4. GET TEAM NAME ------------------------")
+    team_name = f"TeamTest{prefix_test}"
     method = "POST"
     action = "team"
     path = f"{action}"
@@ -82,9 +103,14 @@ if __name__ == "__main__":
         },
         "queue_member_table": [
             {
-                "agentid": agentid,    
+                "agentid": agent_agentid,    
                 "queue_name": team_name ,
-                "interface": f"Agent/{agent_code}",
+                "interface": f"Agent/{agent_agent_code}",
+            },
+            {
+                "agentid": clicker_agentid,    
+                "queue_name": team_name ,
+                "interface": f"Agent/{clicker_agent_code}",
             },
         ]
     }
@@ -112,16 +138,15 @@ if __name__ == "__main__":
     queue_name = data["name"]
     print("OK")
     
-    
-    
     print("---------------------6. SAVE A PHONE NUMBER ------------------------")
+    
     method = "POST"
     action = "phone"
     path = f"{action}"
     params =  {
-        "phone": phone,
+        "phone": "720123456789",
         "active": 1,
-        "description": phone_description,
+        "description":  f'Phone Demo{prefix_test}',
     }
     response = Consumption.call(method,path, params)
     if response["result"] != "OK":
@@ -130,7 +155,6 @@ if __name__ == "__main__":
         
     phoneid = int(response["message"])
     print("OK")
-    
     
     print("---------------------7. CREATE A CALLERID GROUP ------------------------")
     method = "POST"
@@ -150,7 +174,6 @@ if __name__ == "__main__":
         
     calleridgroupid = int(response["message"])
     print("OK")
-    
     
     print("---------------------8. IMPORT A RECODING FILE------------------------")
     file_name = "test1.wav"
@@ -216,6 +239,127 @@ if __name__ == "__main__":
         
     camp_id = int(response["message"])
     print("OK")
+    
+    print("--------------------- 10. GET A FILE TEMPLATE ID FROM A FILE  ------------------------")
+    method = "GET"
+    action = "file_templates"
+    path = f"{action}"
+    params = None
+    
+    file_header = ""
+    file_name = "import_pool2.csv"
+    file_path = f'{sys.path[0]}/files/{file_name}'
+    
+    if os.path.exists(file_path):
+        with open(file_path, 'r') as file:
+            for line in file:
+                fheader = line.split("\r\n")
+                file_header = fheader[0]
+                break
+    
+    file_header = file_header.encode("ascii")
+    file_header = base64.b64encode(file_header)
+    file_header = file_header.decode("ascii")
+    params = {"file_header": file_header}
+
+    response = Consumption.call(method, path, params)
+    if response["result"] != "OK":
+        print("ERROR", response)
+        exit()
+    
+    templateID = None
+    if response["result"] == "OK":
+        if response["data"] != {}:
+            templateID = response["data"][action][0]["id"]
+            
+    print("OK")
+    
+    print("--------------------- 11. UPLOAD A POOL FILE  ------------------------")
+    method = "POST"
+    action = "pool"
+    path = f"{action}"
+    params = {
+        "poolname": f"Example {prefix_test}",
+        "camp_id": str(camp_id),
+        "allow_duplicate": "n",
+        "randomize": "y",
+        "CleanOld": "0",
+        "prefixlen": "3",
+        "templateid": str(templateID)
+    }
+
+    headers = {  
+        'Content-Type': '',
+        'Authorization': f'Bearer {os.getenv("APP_TOKEN")}',
+    }
+    
+    poolID = None
+    
+    if os.path.exists(file_path):
+        with open(file_path, 'rb') as file:
+            fields = {'filecontent': (file_path, file, 'text/plain')}
+            if params:
+                fields.update(params)
+
+            encoder = MultipartEncoder(fields=fields)
+            headers['Content-Type'] =  encoder.content_type
+            
+            response = Consumption.call(method, path, encoder, headers, True)
+            if response["result"] != "OK":
+                print("ERROR", response)
+                exit()
+                
+            poolID = int(response["message"])
+    else:
+        print(f"File '{file_path}' does not exist.") 
+        sys.exit(1)
+        
+    print("OK")
+    
+    print("--------------------- 12. IMPORT DATA FROM A FILE --------------------")
+    method = "POST"
+    action = "file_import"
+    path = f"{action}/{poolID}"
+    params = None
+    response = Consumption.call(method,path, params)
+    if response["result"] != "OK":
+        print("ERROR", response)
+        exit()
+        
+    print("OK")
+    
+    print("--------------------- 13. START THE IMPORTED FILE --------------------")
+    method = "POST"
+    action = "start_pool"
+    path = f"{action}/{poolID}"
+    params = None
+    response = Consumption.call(method,path, params)
+    if response["result"] != "OK":
+        print("ERROR", response)
+        exit()
+        
+    print("OK")
+    
+    print("--------------------- 14. START THE CAMPAIGN --------------------")
+    method = "POST"
+    action = "start_campaign"
+    path = f"{action}/{camp_id}"
+    params = None
+    response = Consumption.call(method,path, params)
+    if response["result"] != "OK":
+        print("ERROR", response)
+        exit()
+        
+    print(response)
+    print("OK")
+    
+    print("--------------------- END --------------------")
+    
+    
+    
+    
+    
+    
     
     
     
