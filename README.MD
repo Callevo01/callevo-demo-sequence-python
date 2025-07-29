@@ -47,7 +47,10 @@ The following files are important for the correct functioning of the demo:
 API_PATH=https://sandbox.callevo.net/api/v2/
 APP_TOKEN=<token>
 ```
-# What routes should I follow to be able to dial 
+# What are we going to do in this demonstration?
+The steps that will be taken to get to the mark
+
+
 <a id="menu"></a>
 To start to dial you must following some steps:
 |Step|Description|
@@ -59,7 +62,7 @@ To start to dial you must following some steps:
 |5|Collect team data by queue_id to get the `name` field, <br> Ex: `{..name: "q282fpqah33qky3s8egq90"}`|
 |6|Create a phone and obtain the `phoneid` from response {message: '1852'}|
 |7|Create a caller ID group with the obtained phoneIDs. After executing you can get the `groupid`|
-|8|Import a recording and get the `recID` of the response {message: '100'}|[+Info](/doc/recordings.md)|
+|8|Import a recording and get the `recID` of the response {message: '100'}|
 |9|Create a campaign and obtain the `camp_id`|
 |10|Upload the file containing the numbers to make the calls|
 |11|Import data from file uploaded.|
