@@ -1,5 +1,3 @@
-import requests
-import json
 import os
 import sys
 import base64
@@ -11,9 +9,10 @@ load_dotenv()
 from src.controllers.consumption import Consumption
 
 
+
 if __name__ == "__main__":
     print("--------------------- BEGIN --------------------")
-    prefix_test = "T1963"
+    prefix_test = "T1964"
     
     print("---------------------1. CHECK HEALTH ------------------------")
     method = "GET"
