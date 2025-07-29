@@ -91,7 +91,7 @@ if __name__ == "__main__":
     clicker_agent_code  = data["agent"]["agent_code"]
     print("OK")
 
-    print("---------------------4. GET TEAM NAME ------------------------")
+    print("---------------------4. SAVE TEAM NAME ------------------------")
     team_name = f"TeamTest{prefix_test}"
     method = "POST"
     action = "team"
@@ -339,19 +339,7 @@ if __name__ == "__main__":
         exit()
         
     print("OK")
-    
-    print("--------------------- 14. START THE CAMPAIGN --------------------")
-    method = "POST"
-    action = "start_campaign"
-    path = f"{action}/{camp_id}"
-    params = None
-    response = Consumption.call(method,path, params)
-    if response["result"] != "OK":
-        print("ERROR", response)
-        exit()
-        
-    print(response)
-    print("OK")
+
     
     print("--------------------- END --------------------")
     

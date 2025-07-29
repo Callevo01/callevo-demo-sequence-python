@@ -68,7 +68,6 @@ General themes
 |11| IMPORTER | Upload the file containing the numbers to make the calls assigned to the campaign you have created |
 |12| IMPORTER | Execute the import of the uploaded file |
 |13| IMPORTER | Start the imported file|
-|14| CAMPAIGN | Start |
 
 # Where to see the code or execute it
 
