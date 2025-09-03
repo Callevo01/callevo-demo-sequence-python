@@ -5,15 +5,16 @@ from requests_toolbelt import MultipartEncoder
 sys.path.insert(0, os.getcwd())
 from dotenv import load_dotenv
 load_dotenv()
+import random
 
 from src.controllers.consumption import Consumption
 
-
-
 if __name__ == "__main__":
-    print("--------------------- BEGIN --------------------")
-    prefix_test = "T1964"
+    number = random.randint(1111,9999)
     
+    print("--------------------- BEGIN --------------------")
+    prefix_test = f"T{number}"
+    print (f"The key is {prefix_test}")
     print("---------------------1. CHECK HEALTH ------------------------")
     method = "GET"
     path = "public/health"
@@ -39,6 +40,7 @@ if __name__ == "__main__":
         exit()
         
     iduser_agent = int(response["message"])
+    print(f"Agent{prefix_test}")
     print("OK")
     
     print("---------------------2B. CREATE USER - CLICKER ------------------------")
@@ -56,9 +58,11 @@ if __name__ == "__main__":
         exit()
         
     iduser_clicker = int(response["message"])
+    
+    print(f"Clicker{prefix_test}")
     print("OK")
     
-    print("---------------------3. COLLECT DATA - AGENT ------------------------")
+    print("---------------------3A. COLLECT DATA - AGENT ------------------------")
     method = "GET"
     action = "users"
     path = f"{action}/{iduser_agent}"
@@ -74,7 +78,7 @@ if __name__ == "__main__":
     agent_agent_code  = data["agent"]["agent_code"]
     print("OK")
     
-    print("---------------------3. COLLECT DATA - CLICKER ------------------------")
+    print("---------------------3B. COLLECT DATA - CLICKER ------------------------")
     method = "GET"
     action = "users"
     path = f"{action}/{iduser_clicker}"
@@ -119,6 +123,8 @@ if __name__ == "__main__":
         exit()
         
     teamid = int(response["message"])
+    
+    print(team_name)
     print("OK")
     
     
@@ -143,7 +149,7 @@ if __name__ == "__main__":
     action = "phone"
     path = f"{action}"
     params =  {
-        "phone": "720123456789",
+        "phone": f"72012345{number}",
         "active": 1,
         "description":  f'Phone Demo{prefix_test}',
     }
@@ -153,6 +159,8 @@ if __name__ == "__main__":
         exit()
         
     phoneid = int(response["message"])
+    
+    print(params["phone"])
     print("OK")
     
     print("---------------------7. CREATE A CALLERID GROUP ------------------------")
@@ -172,6 +180,8 @@ if __name__ == "__main__":
         exit()
         
     calleridgroupid = int(response["message"])
+    
+    print(params["group_name"])
     print("OK")
     
     print("---------------------8. IMPORT A RECODING FILE------------------------")
@@ -211,6 +221,7 @@ if __name__ == "__main__":
         print(f"File '{file_path}' does not exist.") 
         sys.exit(1)
         
+    print(params["recName"])
     print("OK")
     
     print("---------------------9. CREATE A CAMPAIGN ------------------------")
@@ -237,6 +248,8 @@ if __name__ == "__main__":
         exit()
         
     camp_id = int(response["message"])
+    
+    print(params["camp_name"])
     print("OK")
     
     print("--------------------- 10. GET A FILE TEMPLATE ID FROM A FILE  ------------------------")
@@ -271,6 +284,7 @@ if __name__ == "__main__":
         if response["data"] != {}:
             templateID = response["data"][action][0]["id"]
             
+    print(file_name)
     print("OK")
     
     print("--------------------- 11. UPLOAD A POOL FILE  ------------------------")
@@ -313,6 +327,7 @@ if __name__ == "__main__":
         print(f"File '{file_path}' does not exist.") 
         sys.exit(1)
         
+    print(params["poolname"])
     print("OK")
     
     print("--------------------- 12. IMPORT DATA FROM A FILE --------------------")
