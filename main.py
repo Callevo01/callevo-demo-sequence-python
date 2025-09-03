@@ -25,6 +25,24 @@ if __name__ == "__main__":
     
     print("OK")
     
+    print("---------------------2A. CREATE USER - ADMIN ------------------------")
+    method = "POST"
+    path = "user"
+    params = {
+        "fullname": f"Admin{prefix_test}",
+        "email": f"admin{prefix_test}@demo.com",
+        "usertype": 1,  # Agent - 27 / Clicker - 30
+        "language": "en",
+    }
+    response = Consumption.call(method,path, params)
+    if response["result"] != "OK":
+        print("ERROR", response)
+        exit()
+        
+    iduser_agent = int(response["message"])
+    print(f"Admin{prefix_test}")
+    print("OK")
+    
     print("---------------------2A. CREATE USER - AGENT ------------------------")
     method = "POST"
     path = "user"
@@ -113,7 +131,7 @@ if __name__ == "__main__":
             {
                 "agentid": clicker_agentid,    
                 "queue_name": team_name ,
-                "interface": f"Agent/{clicker_agent_code}",
+                "interface": f"Clicker/{clicker_agent_code}",
             },
         ]
     }
@@ -149,7 +167,7 @@ if __name__ == "__main__":
     action = "phone"
     path = f"{action}"
     params =  {
-        "phone": f"72012345{number}",
+        "phone": f"2136091791",
         "active": 1,
         "description":  f'Phone Demo{prefix_test}',
     }
