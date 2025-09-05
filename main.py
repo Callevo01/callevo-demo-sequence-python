@@ -23,6 +23,7 @@ if __name__ == "__main__":
         print("ERROR", response)
         exit()
     
+    print(response)
     print("OK")
     
     print("---------------------2A. CREATE USER - ADMIN ------------------------")
@@ -370,9 +371,87 @@ if __name__ == "__main__":
         print("ERROR", response)
         exit()
         
+    print(response)
+    print("OK")
+    
+    
+    print("--------------------- 14. CREATE A EXTERNAL SCRIPT PROJECT ------------------------")
+    method = "POST"
+    action = "uiproject"
+    path = f"{action}"
+    
+    project_name = f"Script {prefix_test}"
+    callpath = f"script_{prefix_test}_folder".lower()
+    
+    params = {
+        "projectname":  project_name,
+        "camp_id": camp_id,
+        "callpath": callpath,
+    }
+    
+    print(params)
+    
+    headers = {  
+        'Content-Type': '',
+        'Authorization': f'Bearer {os.getenv("APP_TOKEN")}',
+    }
+    
+    response = Consumption.call(method, path, params)
+    if response["result"] != "OK":
+        print("ERROR", response)
+        exit()
+    
+    print("result", response)
+    projectID = None
+    if response["result"] == "OK":
+        projectID = response["message"]
+        
+    print("Project ID", projectID)
+    
+    print("--------------------- 15. IMPORT EXTERNAL SCRIPT PAGE ------------------------")
+    file_name = "external_script.html"
+    method = "POST"
+    action = "uiscript"
+    path = f"{action}"
+    
+    headers = {  
+        'Content-Type': '',
+        'Authorization': f'Bearer {os.getenv("APP_TOKEN")}',
+    }
+    
+    params = {
+        "scriptid": -1,
+        "projectid": projectID ,
+        "title":  f"{project_name} Page 1"  ,
+        "description": f"{project_name} page1 description"  ,
+        "parameterlist": f"{callpath}/page1",
+        "alert_text": "let intro=false; if (house=='alone'){ intro=false; }",
+        "logic_code": "let intro=false; if (house=='alone'){ intro=true; }",
+        "html_src": ""
+    }
+    
+    file_path = f'{sys.path[0]}/files/{file_name}'
+    if os.path.exists(file_path):
+        with open(file_path, 'r') as file:
+            file_content = file.read()
+            string_bytes = file_content.encode('utf-8') 
+            encoded_bytes = base64.b64encode(string_bytes)
+            file_base64 = encoded_bytes.decode('utf-8')
+            # print(file_base64)
+            params["html_src"] = file_base64
+            
+            response = Consumption.call(method, path, params)
+            if response["result"] != "OK":
+                print("ERROR", response)
+                exit()
+                
+    else:
+        print(f"File '{file_path}' does not exist.") 
+        sys.exit(1)
+    
+    print (response)
     print("OK")
 
-    
     print("--------------------- END --------------------")
     
     
